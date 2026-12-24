@@ -5,7 +5,7 @@ Includes data cleaning, exploratory analysis, feature engineering, model trainin
 ---
 
 ## 🎯 Project Goal
-Predict the **SalePrice** of houses based on property characteristics such as:
+Predict the **MEDV** (median home value in $1000s) of houses based on property characteristics such as:
 - CRIM: per capita crime rate by town
 - ZN: proportion of residential land zoned for lots over 25,000 sq.ft.
 - INDUS: proportion of non-retail business acres per town
@@ -20,6 +20,8 @@ Predict the **SalePrice** of houses based on property characteristics such as:
 - B: The result of the equation B=1000(Bk - 0.63)^2 where Bk is the proportion of blacks by town
 - LSTAT: % lower status of the population
 
+The target variable is **MEDV**: median value of owner-occupied homes in $1000s.
+
 This project uses modern ML techniques and emphasizes interpretability and clean engineering practices.
 
 ---
@@ -27,10 +29,10 @@ This project uses modern ML techniques and emphasizes interpretability and clean
 ## ✔️ Key Features
 
 ### **1. Data Cleaning and preprocessing**
-- Handle missing values
-- Remove duplicates
-- Convert categorical variables to numeric
-- Feature scaling
+- Check for missing values
+- Remove duplicate rows
+- Remove outliers using the IQR technique (excluding the binary `CHAS`)
+- Feature scaling with `StandardScaler`
 
 ### **2. Exploratory Data Analysis (EDA)**
 - Visualize data distributions
@@ -38,8 +40,10 @@ This project uses modern ML techniques and emphasizes interpretability and clean
 - Detect outliers
 
 ### **3. Feature Engineering**
-- Transform existing features
-- Handle missing values
+- Log transformations for skewed features (`LOG_CRIM`, `LOG_DIS`)
+- Polynomial features (`LSTAT_2`)
+- Interaction terms (`RM_LSTAT`, `RM_TAX`)
+- Feature scaling
 
 ### **4. Model Training**
 Trained and compared:
@@ -48,14 +52,14 @@ Trained and compared:
 - Random Forest  
 - XGBoost  
 - CatBoost  
-- Hyperparameter tuning with RandomizedSearch / Optuna 
+- Hyperparameter tuning with `RandomizedSearchCV` 
 
 ### **5. Model Evaluation**
 Metrics Included:
 - R2
-- RMSE
+- MSE
 - Residual analysis
-- Training vs validation performance
+- Train vs test performance
 
 ### **6. Model Explainability**
 Using **SHAP values**:
@@ -73,18 +77,21 @@ Using **SHAP values**:
 pip install -r requirements.txt
 ```
 
-### **2. Run EDA**
-Open:
-notebooks/01_eda.ipynb
+### **2. Get the dataset**
+Download the classic Boston Housing dataset and save it as:
 
-### **3. Train model**
-Run:
-notebooks/02_modeling.ipynb
-or programmatically:
-python src/train.py
+```
+data/raw/boston.csv
+```
 
-### **4. Evaluate model**
-python src/evaluate.py
+(The dataset is not included in the repo. Notebooks expect the columns `CRIM`–`LSTAT` plus `MEDV`.)
+
+### **3. Run the notebooks in order**
+1. `notebooks/01_eda.ipynb` — exploratory analysis and cleaning
+2. `notebooks/03_feature_engineering.ipynb` — builds `data/processed/boston_engineered.csv`
+3. `notebooks/02_modeling.ipynb` — trains, evaluates, and explains the models (requires the output of step 2)
+
+The modules in `src/` (`preprocess.py`, `train.py`, `evaluate.py`, `utils.py`) contain the reusable pipeline functions used by the notebooks.
 
 
 ---
@@ -119,9 +126,9 @@ python src/evaluate.py
 --- 
 
 ### 📄 Dataset
-This project uses the Boston House Prices-Advanced Regression Techniques dataset from Kaggle.
+This project uses the classic **Boston Housing** dataset (Harrison & Rubinfeld, 1978), with 13 explanatory features (`CRIM`–`LSTAT`) and the target `MEDV`.
 
-Dataset is not included in the repo due to licensing.
+Dataset is not included in the repo. Place it at `data/raw/boston.csv` before running the notebooks.
 
 ---
 
